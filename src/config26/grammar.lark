@@ -6,11 +6,13 @@ array: "(" [value ("," value)*] ")"
 reference: "!{" NAME "}"
 
 _CONST: /const(?![_a-zA-Z0-9])/
-NAME: /[a-zA-Z][_a-zA-Z0-9]*/
+NAME.2: /[a-zA-Z][_a-zA-Z0-9]*/
 NUMBER: /\d+/
-LINE_COMMENT.1: /(?m:^[ \t]*|(?<=;)[ \t]*)REM(?=[ \t\r\n]|$)[^\r\n]*/
+LINE_COMMENT.3: /(?m:^[ \t]*)REM(?=[ \t\r\n]|$)[^\r\n]*/
+INLINE_COMMENT.1: /(?<![_a-zA-Z0-9])REM(?=[ \t\r\n]|$)[^\r\n]*/
 BLOCK_COMMENT: /#\[(?s:.*?)\]#/
 
 %ignore /[ \t]+|\r?\n/
 %ignore LINE_COMMENT
+%ignore INLINE_COMMENT
 %ignore BLOCK_COMMENT

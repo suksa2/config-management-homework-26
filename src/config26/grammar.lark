@@ -1,0 +1,12 @@
+start: declaration*
+
+declaration: _CONST NAME "=" value ";"
+?value: NUMBER | array
+array: "(" [value ("," value)*] ")"
+
+_CONST: /const(?![_a-zA-Z0-9])/
+NAME: /[a-zA-Z][_a-zA-Z0-9]*/
+NUMBER: /\d+/
+
+%import common.WS
+%ignore WS

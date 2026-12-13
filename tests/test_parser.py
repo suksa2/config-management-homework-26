@@ -2,7 +2,7 @@
 
 import unittest
 
-from src.config26.parser import ConfigError, parse
+from src.config26.parser import ConfigError, Reference, parse
 
 
 class ParserTest(unittest.TestCase):
@@ -32,3 +32,31 @@ class ParserTest(unittest.TestCase):
     def test_position_after_newline(self):
         with self.assertRaisesRegex(ConfigError, "строка 2, столбец 11"):
             parse("const x = 1;\nconst y = ?;")
+
+    def test_comments_and_nested_reference(self):
+        source = (
+            "  REM в начале строки\r\n"
+            "#[ многострочный\r\nкомментарий ]#\r\n"
+            "const REM = 1; REM после объявления\r\n"
+            "const REM_name = (0, (\r\n  REM внутри массива\r\n"
+            "#[ перед ссылкой ]#!{REM}), 2);"
+        )
+        first, second = parse(source)
+        self.assertEqual(first.name, "REM")
+        self.assertEqual(second.name, "REM_name")
+        value = second.expression[1][0]
+        self.assertIsInstance(value, Reference)
+        self.assertEqual(value.name, "REM")
+        self.assertEqual(value.name.line, 7)
+
+    def test_comment_only_document(self):
+        self.assertEqual(parse("  REM\n#[ x ]#\nREM конец"), ())
+
+    def test_unclosed_comment_and_malformed_reference(self):
+        pattern = "строка 2, столбец 2: незакрытый многострочный комментарий"
+        with self.assertRaisesRegex(ConfigError, pattern):
+            parse("\n #[ open")
+        for expression in ("!{x", "!{}", "!{9abc}", "!x"):
+            with self.subTest(expression=expression):
+                with self.assertRaises(ConfigError):
+                    parse(f"const x = {expression};")

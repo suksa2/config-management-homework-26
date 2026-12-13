@@ -1,12 +1,16 @@
 start: declaration*
 
 declaration: _CONST NAME "=" value ";"
-?value: NUMBER | array
+?value: NUMBER | array | reference
 array: "(" [value ("," value)*] ")"
+reference: "!{" NAME "}"
 
 _CONST: /const(?![_a-zA-Z0-9])/
 NAME: /[a-zA-Z][_a-zA-Z0-9]*/
 NUMBER: /\d+/
+LINE_COMMENT.1: /(?m:^[ \t]*|(?<=;)[ \t]*)REM(?=[ \t\r\n]|$)[^\r\n]*/
+BLOCK_COMMENT: /#\[(?s:.*?)\]#/
 
-%import common.WS
-%ignore WS
+%ignore /[ \t]+|\r?\n/
+%ignore LINE_COMMENT
+%ignore BLOCK_COMMENT

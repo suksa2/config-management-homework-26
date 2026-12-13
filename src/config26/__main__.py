@@ -2,14 +2,15 @@
 
 import sys
 
+from .evaluator import resolve
 from .parser import ConfigError, parse
 
 
 def main() -> int:
-    """Проверить синтаксис документа из стандартного ввода."""
+    """Проверить документ из стандартного ввода и вычислить константы."""
     try:
         source = sys.stdin.buffer.read().decode("utf-8-sig")
-        parse(source)
+        resolve(parse(source))
     except ConfigError as error:
         print(f"Ошибка: {error}", file=sys.stderr)
         return 1
